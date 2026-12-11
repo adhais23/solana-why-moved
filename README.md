@@ -100,13 +100,20 @@ can ask "why did this Solana token move?" and get a cited brief back.
 python3 -m unittest discover -s tests -v   # mocked, no key, no network
 ```
 
-18 tests: detectors, explainer verdicts, client retry/cache, brief
+19 tests: detectors, explainer verdicts, client retry/cache, brief
 rendering, MCP tools.
 
 ## Screenshots
 
-See `demo/screenshots/` — dashboard feed and a terminal `explain` run
-(taken 13 Dec 2026).
+Live run, 11 Dec 2026 (SOL −4.22% 24h; 10 detections, 5 explained,
+35 API calls). Headline brief: **MOONCAT +960.5% in 24h** →
+fresh-listing momentum, confidence high.
+
+![Dashboard feed](demo/screenshots/01-dashboard-feed.png)
+
+![MOONCAT brief with evidence table](demo/screenshots/02-brief-mooncat.png)
+
+![Terminal scan + briefing](demo/screenshots/03-terminal-scan-briefing.png)
 
 ## How CoinGecko API is used
 

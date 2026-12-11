@@ -9,6 +9,7 @@ import sys
 import tempfile
 import unittest
 import urllib.error
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -22,7 +23,8 @@ from whymoved.mcp_server import TOOLS, _call_tool  # noqa: E402
 
 def _pool(mint, h24=0.0, h6=0.0, vol=0.0, reserve=0.0, age_h=48.0,
           name="TKN / SOL"):
-    created = "2026-12-08T00:00:00Z" if age_h >= 48 else "2026-12-10T04:00:00Z"
+    created = (datetime.now(timezone.utc)
+               - timedelta(hours=age_h)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {"id": f"solana_pool_{mint}", "attributes": {
         "address": "pooladdr1", "name": name,
         "base_token_price_usd": "0.01", "fdv_usd": 100000,
@@ -177,7 +179,9 @@ class TestExplain(unittest.TestCase):
         pool = {"price_change_percentage": {"h24": 120.0, "h6": 40.0},
                 "volume_usd": {"h24": 500000}, "reserve_in_usd": 40000,
                 "transactions": {"h24": {"buys": 800, "sells": 200}},
-                "pool_created_at": "2026-12-08T00:00:00Z"}
+                "pool_created_at": (datetime.now(timezone.utc)
+                                    - timedelta(hours=72)
+                                    ).strftime("%Y-%m-%dT%H:%M:%SZ")}
         holders = [{"percentage": "5.0"}, {"percentage": "4.0"}]
         kw = {"token": token, "info": info, "holders": holders,
               "candles": _candles_vertical(), "pool": pool, "traders": []}
@@ -199,7 +203,9 @@ class TestExplain(unittest.TestCase):
 
     def test_fresh_listing(self):
         fake = self._base()
-        fake._pool["pool_created_at"] = "2026-12-10T04:00:00Z"
+        fake._pool["pool_created_at"] = (
+            datetime.now(timezone.utc) - timedelta(hours=5)
+        ).strftime("%Y-%m-%dT%H:%M:%SZ")
         expl = explain_mod.explain_move(fake, "mintX")
         self.assertEqual(expl["verdict"], "fresh-listing momentum")
 
